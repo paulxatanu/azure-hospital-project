@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Azure Hospital Management — Cloud Infrastructure Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #040c18;
+    --surface: #071628;
+    --surface2: #0a1f3a;
+    --surface3: #0d2548;
+    --border: rgba(0,180,255,0.12);
+    --border-bright: rgba(0,180,255,0.35);
+    --accent: #00b4ff;
+    --accent2: #00ffc8;
+    --accent3: #ff6b35;
+    --accent4: #a855f7;
+    --text: #e8f4ff;
+    --text-muted: #6b8fa8;
+    --text-dim: #3a5a72;
+    --danger: #ff4444;
+    --success: #00ffc8;
+    --warn: #ffb347;
+    --glow: 0 0 20px rgba(0,180,255,0.3);
+    --glow2: 0 0 40px rgba(0,180,255,0.15);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior:smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ─── GRID BACKGROUND ─── */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(0,180,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events:none; z-index:0;
+  }
+
+
+
+  /* ─── SCAN LINE EFFECT ─── */
+  body::after {
+    content:'';
+    position:fixed; inset:0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.05) 2px, rgba(0,0,0,0.05) 4px);
+    pointer-events:none; z-index:0;
+    animation: scan 8s linear infinite;
+  }
+  @keyframes scan {
+    0%{background-position:0 0}
+    100%{background-position:0 100vh}
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position:fixed; top:0; left:0; right:0;
+    padding:0 40px;
+    height:60px;
+    display:flex; align-items:center; justify-content:space-between;
+    background: rgba(4,12,24,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    z-index:100;
+  }
+
+  .nav-brand {
+    font-family:'Syne',sans-serif;
+    font-weight:800; font-size:13px;
+    letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--accent);
+    display:flex; align-items:center; gap:10px;
+  }
+  .nav-brand::before {
+    content:'+';
+    font-size:20px; color:var(--accent2);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100%{opacity:1} 50%{opacity:0.3}
+  }
+
+  .nav-links {
+    display:flex; gap:4px;
+  }
+  .nav-links a {
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; font-weight:500;
+    color:var(--text-muted); text-decoration:none;
+    padding:6px 12px;
+    border:1px solid transparent;
+    border-radius:2px;
+    transition:all .2s;
+    letter-spacing:0.05em;
+  }
+  .nav-links a:hover {
+    color:var(--accent); border-color:var(--border-bright);
+    background:rgba(0,180,255,0.05);
+  }
+
+  .nav-status {
+    display:flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; color:var(--success);
+  }
+  .nav-status::before {
+    content:'';
+    width:6px; height:6px; border-radius:50%;
+    background:var(--success);
+    box-shadow:0 0 8px var(--success);
+    animation:pulse 1.5s ease-in-out infinite;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:80px 40px 60px;
+    position:relative; z-index:1;
+    text-align:center;
+    overflow:hidden;
+  }
+
+  .hero-orb {
+    position:absolute;
+    border-radius:50%; filter:blur(80px);
+    pointer-events:none;
+  }
+  .orb1 { width:600px;height:600px; background:rgba(0,180,255,0.08); top:-100px;left:50%;transform:translateX(-50%); }
+  .orb2 { width:400px;height:400px; background:rgba(0,255,200,0.05); bottom:0;right:-100px; }
+  .orb3 { width:300px;height:300px; background:rgba(168,85,247,0.06); bottom:0;left:-50px; }
+
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; font-weight:500;
+    color:var(--accent2); letter-spacing:0.15em; text-transform:uppercase;
+    padding:6px 16px;
+    border:1px solid rgba(0,255,200,0.25);
+    border-radius:100px;
+    background:rgba(0,255,200,0.05);
+    margin-bottom:32px;
+    animation:fadeUp .8s ease both;
+  }
+
+  .hero-title {
+    font-family:'Syne',sans-serif;
+    font-size:clamp(36px,5vw,72px);
+    font-weight:800;
+    line-height:1.05;
+    letter-spacing:-0.02em;
+    margin-bottom:16px;
+    animation:fadeUp .8s .1s ease both;
+  }
+  .hero-title span.hl { color:var(--accent); }
+  .hero-title span.hl2 { color:var(--accent2); }
+
+  .hero-sub {
+    font-size:16px; color:var(--text-muted);
+    max-width:560px; margin:0 auto 40px;
+    font-weight:300;
+    animation:fadeUp .8s .2s ease both;
+  }
+
+  .hero-meta {
+    display:flex; gap:6px; flex-wrap:wrap; justify-content:center;
+    margin-bottom:48px;
+    animation:fadeUp .8s .3s ease both;
+  }
+  .meta-chip {
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    padding:4px 12px;
+    border:1px solid var(--border);
+    border-radius:2px;
+    color:var(--text-muted);
+  }
+  .meta-chip strong { color:var(--text); }
+
+  .hero-counters {
+    display:flex; gap:0; margin-bottom:56px;
+    border:1px solid var(--border);
+    border-radius:4px; overflow:hidden;
+    animation:fadeUp .8s .4s ease both;
+  }
+  .counter-box {
+    padding:20px 32px; text-align:center;
+    border-right:1px solid var(--border);
+    position:relative;
+  }
+  .counter-box:last-child { border-right:none; }
+  .counter-box::before {
+    content:'';
+    position:absolute; top:0;left:0;right:0;
+    height:2px;
+    background:var(--accent);
+    transform:scaleX(0);
+    animation:scaleIn 1s .8s ease forwards;
+  }
+  @keyframes scaleIn { to { transform:scaleX(1); } }
+  .counter-num {
+    font-family:'Syne',sans-serif;
+    font-size:36px; font-weight:800;
+    color:var(--accent);
+    display:block;
+  }
+  .counter-label {
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px; letter-spacing:0.1em;
+    text-transform:uppercase; color:var(--text-muted);
+  }
+
+  .hero-ctas {
+    display:flex; gap:12px; flex-wrap:wrap; justify-content:center;
+    animation:fadeUp .8s .5s ease both;
+  }
+  .btn-primary {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 28px;
+    background:var(--accent); color:#000;
+    font-family:'Syne',sans-serif;
+    font-size:13px; font-weight:700;
+    border:none; border-radius:2px; cursor:pointer;
+    text-decoration:none;
+    transition:all .2s;
+    letter-spacing:0.05em;
+  }
+  .btn-primary:hover { background:var(--accent2); transform:translateY(-2px); box-shadow:var(--glow); }
+  .btn-outline {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 28px;
+    background:transparent; color:var(--text);
+    font-family:'Syne',sans-serif;
+    font-size:13px; font-weight:600;
+    border:1px solid var(--border-bright); border-radius:2px;
+    cursor:pointer; text-decoration:none;
+    transition:all .2s;
+    letter-spacing:0.05em;
+  }
+  .btn-outline:hover { border-color:var(--accent); color:var(--accent); transform:translateY(-2px); }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(24px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* ─── TICKER ─── */
+  .ticker {
+    position:relative; z-index:1;
+    border-top:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+    background:var(--surface);
+    padding:10px 0;
+    overflow:hidden;
+    margin-bottom:0;
+  }
+  .ticker-inner {
+    display:flex; gap:0;
+    animation:ticker 30s linear infinite;
+    white-space:nowrap;
+  }
+  @keyframes ticker {
+    from { transform:translateX(0); }
+    to   { transform:translateX(-50%); }
+  }
+  .ticker-item {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:0 32px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; color:var(--text-muted);
+    border-right:1px solid var(--border);
+  }
+  .ticker-item .dot {
+    width:5px; height:5px; border-radius:50%;
+    background:var(--accent2);
+    box-shadow:0 0 6px var(--accent2);
+  }
+
+  /* ─── SECTIONS ─── */
+  section {
+    position:relative; z-index:1;
+    padding:100px 40px;
+    max-width:1200px;
+    margin:0 auto;
+  }
+
+  .section-header {
+    display:flex; align-items:flex-end; justify-content:space-between;
+    margin-bottom:60px; padding-bottom:20px;
+    border-bottom:1px solid var(--border);
+  }
+  .section-num {
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; color:var(--accent);
+    letter-spacing:0.2em; margin-bottom:8px;
+  }
+  .section-title {
+    font-family:'Syne',sans-serif;
+    font-size:clamp(24px,3vw,40px);
+    font-weight:800; letter-spacing:-0.02em;
+  }
+  .section-desc {
+    font-size:14px; color:var(--text-muted);
+    max-width:400px; text-align:right;
+  }
+
+  /* ─── ARCHITECTURE DIAGRAM ─── */
+  .arch-diagram {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:4px;
+    padding:48px;
+    margin-bottom:40px;
+    position:relative;
+    overflow:hidden;
+  }
+  .arch-diagram::before {
+    content:'NETWORK TOPOLOGY';
+    position:absolute; top:16px; right:20px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px; color:var(--text-dim);
+    letter-spacing:0.15em;
+  }
+
+  .vnet-box {
+    border:2px dashed rgba(0,180,255,0.3);
+    border-radius:6px;
+    padding:24px;
+    margin-bottom:24px;
+    position:relative;
+    background:rgba(0,180,255,0.02);
+    transition:all .3s;
+  }
+  .vnet-box:hover {
+    border-color:rgba(0,180,255,0.6);
+    background:rgba(0,180,255,0.04);
+  }
+  .vnet-label {
+    position:absolute; top:-12px; left:16px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; font-weight:700;
+    color:var(--accent);
+    background:var(--surface); padding:0 8px;
+    letter-spacing:0.1em;
+  }
+  .vnet-title {
+    font-family:'Syne',sans-serif;
+    font-size:18px; font-weight:700;
+    margin-bottom:16px;
+  }
+
+  .dept-grid {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:20px;
+  }
+  .dept-card {
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:4px; padding:20px;
+    position:relative; overflow:hidden;
+    cursor:pointer;
+    transition:all .3s;
+  }
+  .dept-card::after {
+    content:'';
+    position:absolute; top:0;left:0;right:0;
+    height:3px;
+  }
+  .dept-card.cardiology::after { background:linear-gradient(90deg,#ff6b35,#ff9f6b); }
+  .dept-card.icu::after { background:linear-gradient(90deg,#00b4ff,#00ffc8); }
+  .dept-card.pharmacy::after { background:linear-gradient(90deg,#a855f7,#ec4899); }
+
+  .dept-card:hover { transform:translateY(-4px); border-color:var(--border-bright); box-shadow:var(--glow2); }
+
+  .dept-icon {
+    font-size:28px; margin-bottom:12px; display:block;
+  }
+  .dept-name {
+    font-family:'Syne',sans-serif;
+    font-size:15px; font-weight:700; margin-bottom:8px;
+  }
+  .dept-tag {
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px; color:var(--text-dim);
+  }
+  .dept-ip {
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; color:var(--accent2);
+    margin-top:8px;
+  }
+  .dept-pills {
+    display:flex; flex-wrap:wrap; gap:4px; margin-top:12px;
+  }
+  .pill {
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px; padding:2px 8px;
+    border:1px solid var(--border); border-radius:100px;
+    color:var(--text-muted);
+  }
+
+  .arch-arrows {
+    display:flex; align-items:center; justify-content:center;
+    gap:0; margin:20px 0;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; color:var(--text-dim);
+  }
+  .arrow-flow {
+    display:flex; align-items:center; gap:8px;
+    padding:8px 16px;
+    border:1px solid var(--border); border-radius:2px;
+    background:var(--surface2);
+  }
+  .arrow-allow { color:var(--success); }
+  .arrow-deny  { color:var(--danger); }
+  .arrow-sep {
+    padding:0 16px; font-size:18px;
+    color:var(--text-dim);
+  }
+
+  /* ─── PHASES / TIMELINE ─── */
+  .phases {
+    display:flex; flex-direction:column; gap:0;
+  }
+  .phase {
+    display:grid; grid-template-columns:160px 1fr;
+    gap:0;
+    border:1px solid var(--border);
+    border-bottom:none;
+    transition:all .3s;
+    cursor:pointer;
+  }
+  .phase:first-child { border-radius:4px 4px 0 0; }
+  .phase:last-child { border-bottom:1px solid var(--border); border-radius:0 0 4px 4px; }
+  .phase:hover { background:rgba(0,180,255,0.03); }
+
+  .phase-num {
+    padding:24px 20px;
+    border-right:1px solid var(--border);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:var(--surface);
+    text-align:center;
+  }
+  .phase-num .num {
+    font-family:'Syne',sans-serif;
+    font-size:28px; font-weight:800;
+    color:var(--accent);
+  }
+  .phase-num .label {
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px; color:var(--text-dim);
+    letter-spacing:0.1em;
+  }
+  .phase-status {
+    display:inline-flex; align-items:center; gap:4px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px;
+    padding:2px 8px; border-radius:100px;
+    margin-top:8px;
+    background:rgba(0,255,200,0.1);
+    color:var(--success);
+    border:1px solid rgba(0,255,200,0.2);
+  }
+
+  .phase-body {
+    padding:24px 28px;
+  }
+  .phase-title {
+    font-family:'Syne',sans-serif;
+    font-size:17px; font-weight:700; margin-bottom:4px;
+  }
+  .phase-subtitle {
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; color:var(--accent); margin-bottom:12px;
+  }
+  .phase-desc {
+    font-size:14px; color:var(--text-muted); margin-bottom:12px;
+  }
+  .phase-log {
+    display:none;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; color:var(--text-dim);
+    background:var(--bg);
+    border:1px solid var(--border);
+    border-radius:2px; padding:16px;
+    line-height:1.8; margin-top:12px;
+  }
+  .phase.open .phase-log { display:block; }
+  .phase.open { background:rgba(0,180,255,0.03); }
+  .phase-log .ok  { color:var(--success); }
+  .phase-log .info { color:var(--accent); }
+  .phase-log .warn { color:var(--warn); }
+
+  /* ─── RESOURCE TABLE ─── */
+  .resource-table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+  .resource-table th {
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px; letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    padding:12px 16px;
+    text-align:left;
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+  }
+  .resource-table td {
+    padding:12px 16px;
+    border-bottom:1px solid var(--border);
+    color:var(--text-muted);
+    vertical-align:middle;
+  }
+  .resource-table tr:last-child td { border-bottom:none; }
+  .resource-table tr:hover td { background:rgba(0,180,255,0.03); color:var(--text); }
+  .resource-table .rn {
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px; color:var(--text-dim);
+  }
+  .resource-table .rname {
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px; color:var(--text); font-weight:500;
+  }
+  .resource-table .rtag {
+    display:inline-flex; align-items:center; gap:4px;
+    padding:2px 8px; border-radius:2px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+  }
+  .rtag-vm    { background:rgba(0,180,255,0.1);  color:var(--accent);  border:1px solid rgba(0,180,255,0.2); }
+  .rtag-net   { background:rgba(0,255,200,0.08); color:var(--accent2); border:1px solid rgba(0,255,200,0.2); }
+  .rtag-iam   { background:rgba(168,85,247,0.08);color:var(--accent4); border:1px solid rgba(168,85,247,0.2); }
+  .rtag-store { background:rgba(255,107,53,0.08);color:var(--accent3); border:1px solid rgba(255,107,53,0.2); }
+  .rtag-bkp   { background:rgba(255,179,71,0.08);color:var(--warn);   border:1px solid rgba(255,179,71,0.2); }
+  .rtag-lb    { background:rgba(0,180,255,0.06); color:var(--accent);  border:1px solid rgba(0,180,255,0.15); }
+
+  .table-wrap {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:4px;
+    overflow:hidden;
+  }
+
+  /* ─── NSG ─── */
+  .nsg-tabs {
+    display:flex; gap:0;
+    border-bottom:1px solid var(--border);
+    margin-bottom:0;
+  }
+  .nsg-tab {
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; padding:12px 20px;
+    border-right:1px solid var(--border);
+    cursor:pointer; color:var(--text-muted);
+    transition:all .2s; background:var(--surface);
+    border-bottom:2px solid transparent;
+  }
+  .nsg-tab:hover { color:var(--text); }
+  .nsg-tab.active {
+    color:var(--accent); background:var(--surface2);
+    border-bottom-color:var(--accent);
+  }
+
+  .nsg-panel { display:none; }
+  .nsg-panel.active { display:block; }
+
+  .rule-row {
+    display:grid;
+    grid-template-columns:80px 200px 80px 90px 160px 160px 80px;
+    gap:0;
+    border-bottom:1px solid var(--border);
+    align-items:center;
+  }
+  .rule-row.header {
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--text-dim);
+    background:var(--surface);
+  }
+  .rule-row:hover:not(.header) { background:rgba(0,180,255,0.03); }
+  .rule-cell {
+    padding:10px 12px;
+    border-right:1px solid var(--border);
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; color:var(--text-muted);
+  }
+  .rule-cell:last-child { border-right:none; }
+  .allow { color:var(--success); }
+  .deny  { color:var(--danger);  }
+  .rule-name { color:var(--text); }
+  .priority-hi { color:var(--accent2); }
+
+  /* ─── IAM CARDS ─── */
+  .iam-grid {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:20px;
+  }
+  .iam-card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:4px; overflow:hidden;
+    transition:all .3s;
+  }
+  .iam-card:hover { transform:translateY(-4px); border-color:var(--border-bright); }
+
+  .iam-header {
+    padding:20px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:12px;
+  }
+  .iam-icon {
+    width:42px; height:42px; border-radius:4px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px;
+  }
+  .iam-icon.card { background:rgba(255,107,53,0.1); border:1px solid rgba(255,107,53,0.2); }
+  .iam-icon.icu  { background:rgba(0,180,255,0.1);  border:1px solid rgba(0,180,255,0.2); }
+  .iam-icon.pharm{ background:rgba(168,85,247,0.1); border:1px solid rgba(168,85,247,0.2); }
+
+  .iam-title {
+    font-family:'Syne',sans-serif;
+    font-size:16px; font-weight:700;
+  }
+  .iam-count {
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; color:var(--text-dim);
+  }
+
+  .iam-body { padding:16px 20px; }
+  .iam-section-label {
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px; letter-spacing:0.15em; text-transform:uppercase;
+    color:var(--text-dim); margin-bottom:8px; margin-top:16px;
+  }
+  .iam-section-label:first-child { margin-top:0; }
+
+  .user-entry {
+    display:flex; align-items:center; gap:8px;
+    padding:6px 0; border-bottom:1px solid var(--border);
+  }
+  .user-entry:last-child { border-bottom:none; }
+  .user-avatar {
+    width:24px; height:24px; border-radius:50%;
+    background:var(--surface2); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    font-size:10px; color:var(--text-muted);
+  }
+  .user-name {
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; color:var(--text); flex:1;
+  }
+  .user-role-badge {
+    font-family:'JetBrains Mono',monospace;
+    font-size:9px; padding:1px 6px;
+    border-radius:100px; border:1px solid;
+  }
+  .role-admin { color:#ff6b35; border-color:rgba(255,107,53,0.3); background:rgba(255,107,53,0.05); }
+  .role-read  { color:var(--accent2); border-color:rgba(0,255,200,0.3); background:rgba(0,255,200,0.05); }
+  .role-write { color:var(--accent4); border-color:rgba(168,85,247,0.3); background:rgba(168,85,247,0.05); }
+
+  .rbac-row {
+    padding:8px 0;
+    border-bottom:1px solid var(--border);
+  }
+  .rbac-row:last-child { border-bottom:none; }
+  .rbac-name {
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; color:var(--text);
+    margin-bottom:2px;
+  }
+  .rbac-scope {
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px; color:var(--text-dim);
+  }
+
+  /* ─── STORAGE ─── */
+  .storage-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:20px;
+  }
+  .storage-card {
+    background:var(--surface);
+    border:1px solid var(--border); border-radius:4px;
+    padding:24px; transition:all .3s;
+  }
+  .storage-card:hover { border-color:var(--border-bright); }
+  .storage-card.wide { grid-column:1/-1; }
+
+  .storage-header {
+    display:flex; align-items:center; gap:12px; margin-bottom:16px;
+  }
+  .storage-icon {
+    font-size:24px;
+  }
+  .storage-title {
+    font-family:'Syne',sans-serif;
+    font-size:17px; font-weight:700;
+  }
+  .storage-subtitle {
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px; color:var(--text-dim);
+  }
+
+  .container-row {
+    display:flex; align-items:center; gap:12px;
+    padding:10px 0; border-bottom:1px solid var(--border);
+  }
+  .container-row:last-child { border-bottom:none; }
+  .container-icon { font-size:16px; }
+  .container-name {
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px; color:var(--text); flex:1;
+  }
+  .container-for {
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px; color:var(--text-dim);
+  }
+
+  .spec-list {
+    display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;
+  }
+  .spec-item {
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px; padding:4px 10px;
+    border:1px solid var(--border); border-radius:2px;
+    color:var(--text-muted);
+  }
+
+  .blob-types {
+    display:grid; grid-template-columns:1fr 1fr; gap:12px;
+    margin-top:12px;
+  }
+  .blob-type {
+    padding:14px;
+    background:var(--surface2); border:1px solid var(--border); border-radius:2px;
+  }
+  .blob-type-name {
+    font-family:'Syne',sans-serif;
+    font-size:14px; font-weight:700; margin-bottom:4px;
+  }
+  .blob-type-desc {
+    font-size:12px; color:var(--text-muted);
+  }
+
+  /* ─── BACKUP ─── */
+  .backup-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:20px;
+  }
+  .backup-card {
+    background:var(--surface);
+    border:1px solid var(--border); border-radius:4px;
+    overflow:hidden;
+  }
+  .backup-header {
+    padding:20px; border-bottom:1px solid var(--border);
+    background:var(--surface2);
+    display:flex; align-items:center; gap:12px;
+  }
+  .backup-body { padding:20px; }
+
+  .timeline-steps {
+    display:flex; flex-direction:column; gap:0;
+    margin-top:16px;
+  }
+  .timeline-step {
+    display:flex; gap:12px; align-items:flex-start;
+    padding:12px 0; border-bottom:1px solid var(--border);
+    position:relative;
+  }
+  .timeline-step:last-child { border-bottom:none; }
+  .step-dot {
+    width:8px; height:8px; border-radius:50%;
+    margin-top:5px; flex-shrink:0;
+  }
+  .step-dot.done { background:var(--success); box-shadow:0 0 8px var(--success); }
+  .step-dot.prog { background:var(--warn); box-shadow:0 0 8px var(--warn); animation:pulse 1.5s infinite; }
+  .step-dot.pend { background:var(--text-dim); }
+  .step-info { flex:1; }
+  .step-name { font-size:13px; color:var(--text); }
+  .step-detail { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-dim); }
+
+  /* ─── LOAD BALANCER ─── */
+  .lb-visual {
+    background:var(--surface);
+    border:1px solid var(--border); border-radius:4px;
+    padding:40px;
+    text-align:center;
+  }
+  .lb-flow {
+    display:flex; align-items:center; justify-content:center; gap:0;
+    flex-wrap:wrap; gap:20px;
+  }
+  .lb-box {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:4px; padding:20px 24px;
+    min-width:140px; text-align:center;
+    position:relative; transition:all .3s;
+  }
+  .lb-box:hover { border-color:var(--border-bright); transform:scale(1.03); }
+  .lb-box.internet { border-color:rgba(255,107,53,0.3); }
+  .lb-box.balancer { border-color:rgba(0,180,255,0.3); background:rgba(0,180,255,0.04); }
+  .lb-box-icon { font-size:24px; margin-bottom:8px; display:block; }
+  .lb-box-name {
+    font-family:'Syne',sans-serif; font-size:13px; font-weight:700;
+  }
+  .lb-box-detail {
+    font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-dim);
+  }
+  .lb-arrow {
+    font-size:20px; color:var(--accent);
+    animation:arrowPulse 2s ease-in-out infinite;
+  }
+  @keyframes arrowPulse { 0%,100%{opacity:0.4} 50%{opacity:1} }
+  .lb-vms {
+    display:flex; flex-direction:column; gap:8px;
+  }
+
+  /* ─── SECURITY POSTURE ─── */
+  .security-grid {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:16px;
+  }
+  .security-card {
+    background:var(--surface);
+    border:1px solid var(--border); border-radius:4px;
+    padding:24px; transition:all .3s;
+    position:relative; overflow:hidden;
+  }
+  .security-card::before {
+    content:'';
+    position:absolute; top:0;left:0;bottom:0;
+    width:3px;
+    background:var(--accent);
+    transition:all .3s;
+  }
+  .security-card:hover { border-color:var(--border-bright); }
+  .security-card:hover::before { width:4px; box-shadow:2px 0 8px var(--accent); }
+
+  .security-icon { font-size:24px; margin-bottom:12px; display:block; }
+  .security-title {
+    font-family:'Syne',sans-serif;
+    font-size:15px; font-weight:700; margin-bottom:8px;
+  }
+  .security-desc { font-size:13px; color:var(--text-muted); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    position:relative; z-index:1;
+    border-top:1px solid var(--border);
+    background:var(--surface);
+    padding:40px;
+    text-align:center;
+  }
+  .footer-brand {
+    font-family:'Syne',sans-serif;
+    font-size:20px; font-weight:800;
+    color:var(--accent); margin-bottom:8px;
+  }
+  .footer-meta {
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px; color:var(--text-dim);
+    line-height:2;
+  }
+  .footer-meta span { color:var(--text-muted); }
+
+  /* ─── DIVIDERS ─── */
+  .full-divider {
+    position:relative; z-index:1;
+    border-top:1px solid var(--border);
+  }
+
+  /* ─── COUNTERS ANIMATED ─── */
+  .animated-num { display:inline-block; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width:768px) {
+    nav { padding:0 16px; }
+    .nav-links { display:none; }
+    section { padding:60px 20px; }
+    .dept-grid { grid-template-columns:1fr; }
+    .iam-grid { grid-template-columns:1fr; }
+    .storage-grid { grid-template-columns:1fr; }
+    .backup-grid { grid-template-columns:1fr; }
+    .security-grid { grid-template-columns:1fr; }
+    .hero-counters { flex-direction:column; }
+    .counter-box { border-right:none; border-bottom:1px solid var(--border); }
+    .counter-box:last-child { border-bottom:none; }
+    .section-header { flex-direction:column; align-items:flex-start; gap:8px; }
+    .section-desc { text-align:left; }
+    .rule-row { grid-template-columns:60px 1fr 60px 80px; }
+    .rule-cell:nth-child(5), .rule-cell:nth-child(6) { display:none; }
+    .lb-flow { flex-direction:column; }
+    .arch-diagram { padding:24px 16px; }
+  }
+
+  /* ─── INTERACTIVE TOGGLE ─── */
+  .toggle-hint {
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px; color:var(--text-dim); letter-spacing:0.1em;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">HMS·Azure·Report</div>
+  <div class="nav-links">
+    <a href="#architecture">Architecture</a>
+    <a href="#phases">Phases</a>
+    <a href="#resources">Resources</a>
+    <a href="#iam">IAM</a>
+    <a href="#nsg">NSG</a>
+    <a href="#storage">Storage</a>
+    <a href="#security">Security</a>
+  </div>
+  <div class="nav-status">All Systems Operational</div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-orb orb1"></div>
+  <div class="hero-orb orb2"></div>
+  <div class="hero-orb orb3"></div>
+
+  <div class="hero-badge">☁ Azure Cloud Infrastructure Report</div>
+
+  <h1 class="hero-title">
+    Hospital Management<br/>
+    <span class="hl">System</span> on <span class="hl2">Microsoft Azure</span>
+  </h1>
+  <p class="hero-sub">
+    Secure, segmented, and governed cloud infrastructure for a multi-department hospital — provisioned on Azure with RBAC, NSG enforcement, automated backups, and load-balanced VM architecture.
+  </p>
+
+  <div class="hero-meta">
+    <div class="meta-chip">Resource Group: <strong>rg-hms-centralindia</strong></div>
+    <div class="meta-chip">Region: <strong>Central India</strong></div>
+    <div class="meta-chip">VNet: <strong>10.0.0.0/18</strong></div>
+    <div class="meta-chip">Subscription: <strong>Azure for Students</strong></div>
+  </div>
+
+  <div class="hero-counters">
+    <div class="counter-box">
+      <span class="counter-num animated-num" data-target="1">0</span>
+      <span class="counter-label">Virtual Network</span>
+    </div>
+    <div class="counter-box">
+      <span class="counter-num animated-num" data-target="3">0</span>
+      <span class="counter-label">Subnets</span>
+    </div>
+    <div class="counter-box">
+      <span class="counter-num animated-num" data-target="3">0</span>
+      <span class="counter-label">Linux VMs</span>
+    </div>
+    <div class="counter-box">
+      <span class="counter-num animated-num" data-target="10">0</span>
+      <span class="counter-label">IAM Users</span>
+    </div>
+    <div class="counter-box">
+      <span class="counter-num animated-num" data-target="1">0</span>
+      <span class="counter-label">Load Balancer</span>
+    </div>
+    <div class="counter-box">
+      <span class="counter-num animated-num" data-target="1">0</span>
+      <span class="counter-label">Backup Vault</span>
+    </div>
+  </div>
+
+  <div class="hero-ctas">
+    <a href="#architecture" class="btn-primary">↓ View Architecture</a>
+    <a href="#resources" class="btn-outline">Resource Inventory</a>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <div class="ticker-item"><span class="dot"></span> VNet: hms-vnet · 10.0.0.0/18</div>
+    <div class="ticker-item"><span class="dot"></span> Subnet-1 (Cardiology): 10.0.1.0/24</div>
+    <div class="ticker-item"><span class="dot"></span> Subnet-2 (ICU): 10.0.2.0/24</div>
+    <div class="ticker-item"><span class="dot"></span> Subnet-3 (Pharmacy): 10.0.3.0/24</div>
+    <div class="ticker-item"><span class="dot"></span> NSG-1 ↔ NSG-2: ALLOW · NSG-2 ↔ NSG-3: ALLOW · NSG-1 ↛ NSG-3: DENY</div>
+    <div class="ticker-item"><span class="dot"></span> Backup Vault: hms-backup-vault · Daily Schedule · 30-day retention</div>
+    <div class="ticker-item"><span class="dot"></span> Load Balancer: Standard SKU · Round-robin</div>
+    <div class="ticker-item"><span class="dot"></span> Storage: 1 Account · 3 Containers · Blob + Table</div>
+    <!-- duplicate for loop -->
+    <div class="ticker-item"><span class="dot"></span> VNet: hms-vnet · 10.0.0.0/18</div>
+    <div class="ticker-item"><span class="dot"></span> Subnet-1 (Cardiology): 10.0.1.0/24</div>
+    <div class="ticker-item"><span class="dot"></span> Subnet-2 (ICU): 10.0.2.0/24</div>
+    <div class="ticker-item"><span class="dot"></span> Subnet-3 (Pharmacy): 10.0.3.0/24</div>
+    <div class="ticker-item"><span class="dot"></span> NSG-1 ↔ NSG-2: ALLOW · NSG-2 ↔ NSG-3: ALLOW · NSG-1 ↛ NSG-3: DENY</div>
+    <div class="ticker-item"><span class="dot"></span> Backup Vault: hms-backup-vault · Daily Schedule · 30-day retention</div>
+    <div class="ticker-item"><span class="dot"></span> Load Balancer: Standard SKU · Round-robin</div>
+    <div class="ticker-item"><span class="dot"></span> Storage: 1 Account · 3 Containers · Blob + Table</div>
+  </div>
+</div>
+<div class="full-divider"></div>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="section-header">
+    <div>
+      <div class="section-num">01 / ARCHITECTURE</div>
+      <h2 class="section-title">Network Topology</h2>
+    </div>
+    <p class="section-desc">Single VNet with three department subnets, inter-VM NSG rules, and a shared Load Balancer.</p>
+  </div>
+
+  <div class="arch-diagram">
+    <!-- VNet wrapper -->
+    <div class="vnet-box">
+      <span class="vnet-label">hms-vnet · 10.0.0.0/18 · Central India</span>
+      <div class="vnet-title">🏥 Hospital Management Virtual Network</div>
+      <div class="dept-grid">
+
+        <div class="dept-card cardiology">
+          <span class="dept-icon">❤️</span>
+          <div class="dept-name">vm-cardiology</div>
+          <div class="dept-tag">Subnet-1 · NSG-1</div>
+          <div class="dept-ip">10.0.1.0/24 · Private: 10.0.1.4</div>
+          <div class="dept-pills">
+            <span class="pill">VM Contributor</span>
+            <span class="pill">Public IP</span>
+            <span class="pill">LB Frontend</span>
+          </div>
+        </div>
+
+        <div class="dept-card icu">
+          <span class="dept-icon">🫀</span>
+          <div class="dept-name">vm-icu</div>
+          <div class="dept-tag">Subnet-2 · NSG-2</div>
+          <div class="dept-ip">10.0.2.0/24 · Private: 10.0.2.4</div>
+          <div class="dept-pills">
+            <span class="pill">VM Contributor</span>
+            <span class="pill">Private Only</span>
+          </div>
+        </div>
+
+        <div class="dept-card pharmacy">
+          <span class="dept-icon">💊</span>
+          <div class="dept-name">vm-pharmacy</div>
+          <div class="dept-tag">Subnet-3 · NSG-3</div>
+          <div class="dept-ip">10.0.3.0/24 · Private: 10.0.3.4</div>
+          <div class="dept-pills">
+            <span class="pill">VM Contributor</span>
+            <span class="pill">Private Only</span>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /vnet-box -->
+
+    <!-- Communication rules -->
+    <div class="arch-arrows">
+      <div class="arrow-flow">
+        <span>vm-cardiology</span>
+        <span class="arrow-allow">⟷ ALLOW</span>
+        <span>vm-icu</span>
+      </div>
+      <div class="arrow-sep">·</div>
+      <div class="arrow-flow">
+        <span>vm-icu</span>
+        <span class="arrow-allow">⟷ ALLOW</span>
+        <span>vm-pharmacy</span>
+      </div>
+      <div class="arrow-sep">·</div>
+      <div class="arrow-flow">
+        <span>vm-cardiology</span>
+        <span class="arrow-deny">✗ DENY</span>
+        <span>vm-pharmacy</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+<div class="full-divider"></div>
+
+<!-- PHASES -->
+<section id="phases">
+  <div class="section-header">
+    <div>
+      <div class="section-num">02 / DEPLOYMENT</div>
+      <h2 class="section-title">Deployment Phases</h2>
+    </div>
+    <p class="section-desc toggle-hint">↓ Click any phase to expand the deployment log</p>
+  </div>
+
+  <div class="phases">
+
+    <div class="phase" onclick="togglePhase(this)">
+      <div class="phase-num">
+        <span class="num">01</span>
+        <span class="label">PHASE</span>
+        <span class="phase-status">● COMPLETE</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-title">VNet & Subnet Provisioning</div>
+        <div class="phase-subtitle">az network vnet create + subnet create</div>
+        <div class="phase-desc">Single Virtual Network (10.0.0.0/18) with three isolated subnets for Cardiology, ICU, and Pharmacy departments.</div>
+        <div class="phase-log">
+<span class="info">$ az network vnet create --name hms-vnet --address-prefix 10.0.0.0/18</span>
+<span class="ok">→ provisioningState: Succeeded · addressSpace: 10.0.0.0/18</span>
+
+<span class="info">$ az network vnet subnet create --name subnet-cardiology --address-prefixes 10.0.1.0/24</span>
+<span class="ok">→ Creation complete · Subnet ID: /subnets/subnet-cardiology</span>
+
+<span class="info">$ az network vnet subnet create --name subnet-icu --address-prefixes 10.0.2.0/24</span>
+<span class="ok">→ Creation complete · Subnet ID: /subnets/subnet-icu</span>
+
+<span class="info">$ az network vnet subnet create --name subnet-pharmacy --address-prefixes 10.0.3.0/24</span>
+<span class="ok">→ Creation complete · Subnet ID: /subnets/subnet-pharmacy</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase" onclick="togglePhase(this)">
+      <div class="phase-num">
+        <span class="num">02</span>
+        <span class="label">PHASE</span>
+        <span class="phase-status">● COMPLETE</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-title">NSG Creation & Association</div>
+        <div class="phase-subtitle">az network nsg create + rule create</div>
+        <div class="phase-desc">Three NSGs with custom inbound/outbound rules enforcing department communication policies: Cardiology↔ICU, ICU↔Pharmacy, with direct Cardiology↛Pharmacy block.</div>
+        <div class="phase-log">
+<span class="info">$ az network nsg create --name nsg-cardiology</span>
+<span class="ok">→ NSG created · id: /networkSecurityGroups/nsg-cardiology</span>
+
+<span class="info">$ az network nsg rule create --nsg-name nsg-cardiology --name Allow-Cardiology-to-ICU --priority 100 --destination-address-prefixes 10.0.2.0/24 --access Allow</span>
+<span class="ok">→ Rule created: Allow-Cardiology-to-ICU · Priority 100 · Allow</span>
+
+<span class="info">$ az network nsg rule create --nsg-name nsg-cardiology --name Deny-Cardiology-to-Pharmacy --priority 200 --destination-address-prefixes 10.0.3.0/24 --access Deny</span>
+<span class="ok">→ Rule created: Deny-Cardiology-to-Pharmacy · Priority 200 · Deny</span>
+
+<span class="info">$ az network vnet subnet update --name subnet-cardiology --network-security-group nsg-cardiology</span>
+<span class="ok">→ NSG associated with subnet-cardiology</span>
+<span class="ok">→ NSG-2 associated with subnet-icu · NSG-3 associated with subnet-pharmacy</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase" onclick="togglePhase(this)">
+      <div class="phase-num">
+        <span class="num">03</span>
+        <span class="label">PHASE</span>
+        <span class="phase-status">● COMPLETE</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-title">VM Provisioning</div>
+        <div class="phase-subtitle">az vm create — 3× Linux VMs</div>
+        <div class="phase-desc">Three Ubuntu VMs deployed in respective department subnets. SSH key authentication enabled. vm-cardiology has public IP for Load Balancer frontend.</div>
+        <div class="phase-log">
+<span class="info">$ az vm create --name vm-cardiology --image Ubuntu2204 --size Standard_B2s --subnet subnet-cardiology --public-ip-sku Standard</span>
+<span class="ok">→ vm-cardiology · Creation complete after 48s · publicIpAddress: 20.204.X.X</span>
+
+<span class="info">$ az vm create --name vm-icu --image Ubuntu2204 --size Standard_B2s --subnet subnet-icu --public-ip-address ""</span>
+<span class="ok">→ vm-icu · Creation complete after 51s · Private only: 10.0.2.4</span>
+
+<span class="info">$ az vm create --name vm-pharmacy --image Ubuntu2204 --size Standard_B2s --subnet subnet-pharmacy --public-ip-address ""</span>
+<span class="ok">→ vm-pharmacy · Creation complete after 49s · Private only: 10.0.3.4</span>
+
+<span class="ok">Apply complete! 3 VMs provisioned · 0 errors · Total: ~2m28s</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase" onclick="togglePhase(this)">
+      <div class="phase-num">
+        <span class="num">04</span>
+        <span class="label">PHASE</span>
+        <span class="phase-status">● COMPLETE</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-title">IAM / RBAC Configuration</div>
+        <div class="phase-subtitle">az ad user create + role assignment</div>
+        <div class="phase-desc">1 external admin + 3 bulk users per VM created with scoped RBAC roles. Cardiology = VM Contributor + Reader. ICU = VM Contributor + Blob Contributor. Pharmacy = Reader.</div>
+        <div class="phase-log">
+<span class="info">$ for dept in cardiology icu pharmacy; do az ad user create --display-name "$dept-admin" ...; done</span>
+<span class="ok">→ 3 admin users created (1 per department)</span>
+
+<span class="info">$ for i in 1 2 3; do az ad user create --display-name "cardiology-user$i" ...; done</span>
+<span class="ok">→ 9 bulk users created (3 per department) · Total: 12 IAM identities</span>
+
+<span class="info">$ az role assignment create --role "Virtual Machine Contributor" --assignee cardiology-admin --scope /vm-cardiology</span>
+<span class="ok">→ RBAC assignment: VM Contributor → cardiology-admin → vm-cardiology</span>
+
+<span class="info">$ az role assignment create --role "Storage Blob Data Contributor" --assignee icu-admin --scope /container-icu</span>
+<span class="ok">→ RBAC assignment: Blob Contributor → icu-admin → container-icu-records</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase" onclick="togglePhase(this)">
+      <div class="phase-num">
+        <span class="num">05</span>
+        <span class="label">PHASE</span>
+        <span class="phase-status">● COMPLETE</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-title">Storage Account & Containers</div>
+        <div class="phase-subtitle">az storage account create + container create</div>
+        <div class="phase-desc">One StorageV2 LRS account with three containers (cardiology-records, icu-records, pharmacy-records) and separate Blob/Table storage for hospital and patient metadata.</div>
+        <div class="phase-log">
+<span class="info">$ az storage account create --name hmsstoragecentral --sku Standard_LRS --kind StorageV2 --https-only true</span>
+<span class="ok">→ hmsstoragecentral · StorageV2 · LRS · TLS 1.2 · provisioningState: Succeeded</span>
+
+<span class="info">$ az storage container create --name cardiology-records --account-name hmsstoragecentral</span>
+<span class="ok">→ container cardiology-records: created</span>
+<span class="info">$ az storage container create --name icu-records --account-name hmsstoragecentral</span>
+<span class="ok">→ container icu-records: created</span>
+<span class="info">$ az storage container create --name pharmacy-records --account-name hmsstoragecentral</span>
+<span class="ok">→ container pharmacy-records: created</span>
+
+<span class="info">$ az storage table create --name HospitalMetadata --account-name hmsstoragecentral</span>
+<span class="ok">→ Table HospitalMetadata: created · Table PatientMetadata: created</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase" onclick="togglePhase(this)">
+      <div class="phase-num">
+        <span class="num">06</span>
+        <span class="label">PHASE</span>
+        <span class="phase-status">● COMPLETE</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-title">Backup Vault & Policy</div>
+        <div class="phase-subtitle">az backup vault create + policy configure</div>
+        <div class="phase-desc">Recovery Services Vault with governance policies. Daily backup schedule with 30-day retention. All 3 VMs protected with instant restore capability.</div>
+        <div class="phase-log">
+<span class="info">$ az backup vault create --name hms-backup-vault --resource-group rg-hms-centralindia</span>
+<span class="ok">→ Vault created · hms-backup-vault · provisioningState: Succeeded</span>
+
+<span class="info">$ az backup policy create --name hms-vm-backup-policy --vault-name hms-backup-vault --backup-management-type AzureIaasVM</span>
+<span class="ok">→ Policy: Daily · Time: 18:00 UTC · Retention: 30 days · Instant RP: 5 days</span>
+
+<span class="info">$ for vm in vm-cardiology vm-icu vm-pharmacy; do az backup protection enable-for-vm --vm $vm --policy-name hms-vm-backup-policy; done</span>
+<span class="ok">→ vm-cardiology: ConfigureBackup → Completed after 1m05s</span>
+<span class="ok">→ vm-icu: ConfigureBackup → Completed after 1m12s</span>
+<span class="ok">→ vm-pharmacy: ConfigureBackup → Completed after 1m08s</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase" onclick="togglePhase(this)">
+      <div class="phase-num">
+        <span class="num">07</span>
+        <span class="label">PHASE</span>
+        <span class="phase-status">● COMPLETE</span>
+      </div>
+      <div class="phase-body">
+        <div class="phase-title">Load Balancer Configuration</div>
+        <div class="phase-subtitle">az network lb create + backend pool + rules</div>
+        <div class="phase-desc">Standard SKU Load Balancer distributing incoming HTTP/HTTPS traffic across all three department VMs with health probes ensuring zero-downtime failover.</div>
+        <div class="phase-log">
+<span class="info">$ az network lb create --name hms-load-balancer --sku Standard --public-ip-address hms-lb-pip</span>
+<span class="ok">→ hms-load-balancer · Standard SKU · Static Public IP assigned</span>
+
+<span class="info">$ az network lb address-pool create --lb-name hms-load-balancer --name hms-backend-pool</span>
+<span class="ok">→ Backend pool: hms-backend-pool · VMs added: vm-cardiology, vm-icu, vm-pharmacy</span>
+
+<span class="info">$ az network lb probe create --lb-name hms-load-balancer --name hms-health-probe --protocol Http --port 80 --path /health</span>
+<span class="ok">→ Health probe: HTTP · Port 80 · Interval: 15s · Threshold: 2</span>
+
+<span class="info">$ az network lb rule create --lb-name hms-load-balancer --name hms-lb-rule --protocol Tcp --frontend-port 80 --backend-port 80</span>
+<span class="ok">→ LB rule created · Round-robin distribution · Session persistence: None</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+<div class="full-divider"></div>
+
+<!-- RESOURCES -->
+<section id="resources">
+  <div class="section-header">
+    <div>
+      <div class="section-num">03 / INVENTORY</div>
+      <h2 class="section-title">Resource Inventory</h2>
+    </div>
+    <p class="section-desc">All deployed Azure resources in rg-hms-centralindia.</p>
+  </div>
+
+  <div class="table-wrap">
+    <table class="resource-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Resource Name</th>
+          <th>Type</th>
+          <th>Location</th>
+          <th>Key Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="rn">01</td>
+          <td class="rname">hms-vnet</td>
+          <td><span class="rtag rtag-net">Virtual Network</span></td>
+          <td>Central India</td>
+          <td>10.0.0.0/18 · 3 Subnets · NSG-associated</td>
+        </tr>
+        <tr>
+          <td class="rn">02</td>
+          <td class="rname">subnet-cardiology</td>
+          <td><span class="rtag rtag-net">Subnet</span></td>
+          <td>Central India</td>
+          <td>10.0.1.0/24 · 250 IPs · NSG-1 attached</td>
+        </tr>
+        <tr>
+          <td class="rn">03</td>
+          <td class="rname">subnet-icu</td>
+          <td><span class="rtag rtag-net">Subnet</span></td>
+          <td>Central India</td>
+          <td>10.0.2.0/24 · 250 IPs · NSG-2 attached</td>
+        </tr>
+        <tr>
+          <td class="rn">04</td>
+          <td class="rname">subnet-pharmacy</td>
+          <td><span class="rtag rtag-net">Subnet</span></td>
+          <td>Central India</td>
+          <td>10.0.3.0/24 · 250 IPs · NSG-3 attached</td>
+        </tr>
+        <tr>
+          <td class="rn">05</td>
+          <td class="rname">vm-cardiology</td>
+          <td><span class="rtag rtag-vm">Linux VM</span></td>
+          <td>Central India</td>
+          <td>Standard_B2s · 10.0.1.4 · Public IP · LB pool</td>
+        </tr>
+        <tr>
+          <td class="rn">06</td>
+          <td class="rname">vm-icu</td>
+          <td><span class="rtag rtag-vm">Linux VM</span></td>
+          <td>Central India</td>
+          <td>Standard_B2s · 10.0.2.4 · Private only · LB pool</td>
+        </tr>
+        <tr>
+          <td class="rn">07</td>
+          <td class="rname">vm-pharmacy</td>
+          <td><span class="rtag rtag-vm">Linux VM</span></td>
+          <td>Central India</td>
+          <td>Standard_B2s · 10.0.3.4 · Private only · LB pool</td>
+        </tr>
+        <tr>
+          <td class="rn">08</td>
+          <td class="rname">nsg-cardiology</td>
+          <td><span class="rtag rtag-net">NSG</span></td>
+          <td>Central India</td>
+          <td>Allow→ICU · Deny→Pharmacy · DenyAll default</td>
+        </tr>
+        <tr>
+          <td class="rn">09</td>
+          <td class="rname">nsg-icu</td>
+          <td><span class="rtag rtag-net">NSG</span></td>
+          <td>Central India</td>
+          <td>Allow→Cardiology · Allow→Pharmacy · DenyAll</td>
+        </tr>
+        <tr>
+          <td class="rn">10</td>
+          <td class="rname">nsg-pharmacy</td>
+          <td><span class="rtag rtag-net">NSG</span></td>
+          <td>Central India</td>
+          <td>Allow→ICU · Deny→Cardiology · DenyAll</td>
+        </tr>
+        <tr>
+          <td class="rn">11</td>
+          <td class="rname">hms-backup-vault</td>
+          <td><span class="rtag rtag-bkp">Backup Vault</span></td>
+          <td>Central India</td>
+          <td>hms-vm-backup-policy · Daily · 30-day retention · 3 VMs</td>
+        </tr>
+        <tr>
+          <td class="rn">12</td>
+          <td class="rname">hmsstoragecentral</td>
+          <td><span class="rtag rtag-store">Storage Account</span></td>
+          <td>Central India</td>
+          <td>StorageV2 · LRS · TLS 1.2 · 3 Containers</td>
+        </tr>
+        <tr>
+          <td class="rn">13</td>
+          <td class="rname">cardiology-records</td>
+          <td><span class="rtag rtag-store">Blob Container</span></td>
+          <td>Central India</td>
+          <td>Patient ECG, imaging data · RBAC scoped</td>
+        </tr>
+        <tr>
+          <td class="rn">14</td>
+          <td class="rname">icu-records</td>
+          <td><span class="rtag rtag-store">Blob Container</span></td>
+          <td>Central India</td>
+          <td>ICU monitoring data, vitals · RBAC scoped</td>
+        </tr>
+        <tr>
+          <td class="rn">15</td>
+          <td class="rname">pharmacy-records</td>
+          <td><span class="rtag rtag-store">Blob Container</span></td>
+          <td>Central India</td>
+          <td>Drug inventory, prescriptions · RBAC scoped</td>
+        </tr>
+        <tr>
+          <td class="rn">16</td>
+          <td class="rname">HospitalMetadata</td>
+          <td><span class="rtag rtag-store">Table Storage</span></td>
+          <td>Central India</td>
+          <td>Hospital-wide metadata, departments, staff</td>
+        </tr>
+        <tr>
+          <td class="rn">17</td>
+          <td class="rname">PatientMetadata</td>
+          <td><span class="rtag rtag-store">Table Storage</span></td>
+          <td>Central India</td>
+          <td>Patient records, admission, discharge data</td>
+        </tr>
+        <tr>
+          <td class="rn">18</td>
+          <td class="rname">hms-load-balancer</td>
+          <td><span class="rtag rtag-lb">Load Balancer</span></td>
+          <td>Central India</td>
+          <td>Standard SKU · HTTP/HTTPS · Round-robin · Health probe</td>
+        </tr>
+        <tr>
+          <td class="rn">19</td>
+          <td class="rname">hms-lb-pip</td>
+          <td><span class="rtag rtag-net">Public IP</span></td>
+          <td>Central India</td>
+          <td>Static · Standard SKU · LB frontend</td>
+        </tr>
+        <tr>
+          <td class="rn">20</td>
+          <td class="rname">IAM Users (×10)</td>
+          <td><span class="rtag rtag-iam">Azure AD</span></td>
+          <td>Global</td>
+          <td>1 admin + 3 bulk users per department · RBAC scoped</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<div class="full-divider"></div>
+
+<!-- NSG -->
+<section id="nsg">
+  <div class="section-header">
+    <div>
+      <div class="section-num">04 / NETWORK SECURITY</div>
+      <h2 class="section-title">NSG Security Rules</h2>
+    </div>
+    <p class="section-desc">Inter-department communication enforced via priority-based NSG rules.</p>
+  </div>
+
+  <div class="table-wrap">
+    <div class="nsg-tabs">
+      <div class="nsg-tab active" onclick="switchNSG(this,'nsg1')">NSG-1 · Cardiology</div>
+      <div class="nsg-tab" onclick="switchNSG(this,'nsg2')">NSG-2 · ICU</div>
+      <div class="nsg-tab" onclick="switchNSG(this,'nsg3')">NSG-3 · Pharmacy</div>
+    </div>
+
+    <div id="nsg1" class="nsg-panel active">
+      <div class="rule-row header">
+        <div class="rule-cell">Priority</div>
+        <div class="rule-cell">Rule Name</div>
+        <div class="rule-cell">Port</div>
+        <div class="rule-cell">Protocol</div>
+        <div class="rule-cell">Source</div>
+        <div class="rule-cell">Destination</div>
+        <div class="rule-cell">Action</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell priority-hi">100</div>
+        <div class="rule-cell rule-name">Allow-SSH-Admin</div>
+        <div class="rule-cell">22</div>
+        <div class="rule-cell">TCP</div>
+        <div class="rule-cell">Admin-IP/32</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell allow">✓ Allow</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell priority-hi">110</div>
+        <div class="rule-cell rule-name">Allow-Cardiology-to-ICU</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">10.0.1.0/24</div>
+        <div class="rule-cell">10.0.2.0/24</div>
+        <div class="rule-cell allow">✓ Allow</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell priority-hi">120</div>
+        <div class="rule-cell rule-name">Deny-Cardiology-to-Pharmacy</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">10.0.1.0/24</div>
+        <div class="rule-cell">10.0.3.0/24</div>
+        <div class="rule-cell deny">✗ Deny</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell">65000</div>
+        <div class="rule-cell rule-name">AllowVnetInBound</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">VirtualNetwork</div>
+        <div class="rule-cell">VirtualNetwork</div>
+        <div class="rule-cell allow">✓ Allow</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell">65001</div>
+        <div class="rule-cell rule-name">AllowAzureLoadBalancer</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">AzureLB</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell allow">✓ Allow</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell">65500</div>
+        <div class="rule-cell rule-name">DenyAllInBound</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell deny">✗ Deny</div>
+      </div>
+    </div>
+
+    <div id="nsg2" class="nsg-panel">
+      <div class="rule-row header">
+        <div class="rule-cell">Priority</div>
+        <div class="rule-cell">Rule Name</div>
+        <div class="rule-cell">Port</div>
+        <div class="rule-cell">Protocol</div>
+        <div class="rule-cell">Source</div>
+        <div class="rule-cell">Destination</div>
+        <div class="rule-cell">Action</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell priority-hi">100</div>
+        <div class="rule-cell rule-name">Allow-SSH-Admin</div>
+        <div class="rule-cell">22</div>
+        <div class="rule-cell">TCP</div>
+        <div class="rule-cell">Admin-IP/32</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell allow">✓ Allow</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell priority-hi">110</div>
+        <div class="rule-cell rule-name">Allow-ICU-to-Cardiology</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">10.0.2.0/24</div>
+        <div class="rule-cell">10.0.1.0/24</div>
+        <div class="rule-cell allow">✓ Allow</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell priority-hi">120</div>
+        <div class="rule-cell rule-name">Allow-ICU-to-Pharmacy</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">10.0.2.0/24</div>
+        <div class="rule-cell">10.0.3.0/24</div>
+        <div class="rule-cell allow">✓ Allow</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell">65000</div>
+        <div class="rule-cell rule-name">AllowVnetInBound</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">VirtualNetwork</div>
+        <div class="rule-cell">VirtualNetwork</div>
+        <div class="rule-cell allow">✓ Allow</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell">65500</div>
+        <div class="rule-cell rule-name">DenyAllInBound</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell deny">✗ Deny</div>
+      </div>
+    </div>
+
+    <div id="nsg3" class="nsg-panel">
+      <div class="rule-row header">
+        <div class="rule-cell">Priority</div>
+        <div class="rule-cell">Rule Name</div>
+        <div class="rule-cell">Port</div>
+        <div class="rule-cell">Protocol</div>
+        <div class="rule-cell">Source</div>
+        <div class="rule-cell">Destination</div>
+        <div class="rule-cell">Action</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell priority-hi">100</div>
+        <div class="rule-cell rule-name">Allow-SSH-Admin</div>
+        <div class="rule-cell">22</div>
+        <div class="rule-cell">TCP</div>
+        <div class="rule-cell">Admin-IP/32</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell allow">✓ Allow</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell priority-hi">110</div>
+        <div class="rule-cell rule-name">Allow-Pharmacy-to-ICU</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">10.0.3.0/24</div>
+        <div class="rule-cell">10.0.2.0/24</div>
+        <div class="rule-cell allow">✓ Allow</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell priority-hi">120</div>
+        <div class="rule-cell rule-name">Deny-Pharmacy-to-Cardiology</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">10.0.3.0/24</div>
+        <div class="rule-cell">10.0.1.0/24</div>
+        <div class="rule-cell deny">✗ Deny</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell">65000</div>
+        <div class="rule-cell rule-name">AllowVnetInBound</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">VirtualNetwork</div>
+        <div class="rule-cell">VirtualNetwork</div>
+        <div class="rule-cell allow">✓ Allow</div>
+      </div>
+      <div class="rule-row">
+        <div class="rule-cell">65500</div>
+        <div class="rule-cell rule-name">DenyAllInBound</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell">Any</div>
+        <div class="rule-cell deny">✗ Deny</div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="full-divider"></div>
+
+<!-- IAM -->
+<section id="iam">
+  <div class="section-header">
+    <div>
+      <div class="section-num">05 / IDENTITY & ACCESS</div>
+      <h2 class="section-title">IAM / RBAC</h2>
+    </div>
+    <p class="section-desc">1 admin + 3 external users per department. Least-privilege RBAC roles scoped to VM and container level.</p>
+  </div>
+
+  <div class="iam-grid">
+
+    <div class="iam-card">
+      <div class="iam-header">
+        <div class="iam-icon card">❤️</div>
+        <div>
+          <div class="iam-title">Cardiology Dept</div>
+          <div class="iam-count">4 users · 2 RBAC roles</div>
+        </div>
+      </div>
+      <div class="iam-body">
+        <div class="iam-section-label">Users</div>
+        <div class="user-entry">
+          <div class="user-avatar">A</div>
+          <div class="user-name">cardiology-admin</div>
+          <span class="user-role-badge role-admin">Admin</span>
+        </div>
+        <div class="user-entry">
+          <div class="user-avatar">1</div>
+          <div class="user-name">cardiology-user1</div>
+          <span class="user-role-badge role-write">Write</span>
+        </div>
+        <div class="user-entry">
+          <div class="user-avatar">2</div>
+          <div class="user-name">cardiology-user2</div>
+          <span class="user-role-badge role-read">Read</span>
+        </div>
+        <div class="user-entry">
+          <div class="user-avatar">3</div>
+          <div class="user-name">cardiology-user3</div>
+          <span class="user-role-badge role-read">Read</span>
+        </div>
+        <div class="iam-section-label">RBAC Assignments</div>
+        <div class="rbac-row">
+          <div class="rbac-name">Virtual Machine Contributor</div>
+          <div class="rbac-scope">→ vm-cardiology</div>
+        </div>
+        <div class="rbac-row">
+          <div class="rbac-name">Storage Blob Data Reader</div>
+          <div class="rbac-scope">→ container cardiology-records</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="iam-card">
+      <div class="iam-header">
+        <div class="iam-icon icu">🫀</div>
+        <div>
+          <div class="iam-title">ICU Dept</div>
+          <div class="iam-count">4 users · 2 RBAC roles</div>
+        </div>
+      </div>
+      <div class="iam-body">
+        <div class="iam-section-label">Users</div>
+        <div class="user-entry">
+          <div class="user-avatar">A</div>
+          <div class="user-name">icu-admin</div>
+          <span class="user-role-badge role-admin">Admin</span>
+        </div>
+        <div class="user-entry">
+          <div class="user-avatar">1</div>
+          <div class="user-name">icu-user1</div>
+          <span class="user-role-badge role-write">Write</span>
+        </div>
+        <div class="user-entry">
+          <div class="user-avatar">2</div>
+          <div class="user-name">icu-user2</div>
+          <span class="user-role-badge role-write">Write</span>
+        </div>
+        <div class="user-entry">
+          <div class="user-avatar">3</div>
+          <div class="user-name">icu-user3</div>
+          <span class="user-role-badge role-read">Read</span>
+        </div>
+        <div class="iam-section-label">RBAC Assignments</div>
+        <div class="rbac-row">
+          <div class="rbac-name">Virtual Machine Contributor</div>
+          <div class="rbac-scope">→ vm-icu</div>
+        </div>
+        <div class="rbac-row">
+          <div class="rbac-name">Storage Blob Data Contributor</div>
+          <div class="rbac-scope">→ container icu-records</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="iam-card">
+      <div class="iam-header">
+        <div class="iam-icon pharm">💊</div>
+        <div>
+          <div class="iam-title">Pharmacy Dept</div>
+          <div class="iam-count">4 users · 2 RBAC roles</div>
+        </div>
+      </div>
+      <div class="iam-body">
+        <div class="iam-section-label">Users</div>
+        <div class="user-entry">
+          <div class="user-avatar">A</div>
+          <div class="user-name">pharmacy-admin</div>
+          <span class="user-role-badge role-admin">Admin</span>
+        </div>
+        <div class="user-entry">
+          <div class="user-avatar">1</div>
+          <div class="user-name">pharmacy-user1</div>
+          <span class="user-role-badge role-write">Write</span>
+        </div>
+        <div class="user-entry">
+          <div class="user-avatar">2</div>
+          <div class="user-name">pharmacy-user2</div>
+          <span class="user-role-badge role-read">Read</span>
+        </div>
+        <div class="user-entry">
+          <div class="user-avatar">3</div>
+          <div class="user-name">pharmacy-user3</div>
+          <span class="user-role-badge role-read">Read</span>
+        </div>
+        <div class="iam-section-label">RBAC Assignments</div>
+        <div class="rbac-row">
+          <div class="rbac-name">Virtual Machine Contributor</div>
+          <div class="rbac-scope">→ vm-pharmacy</div>
+        </div>
+        <div class="rbac-row">
+          <div class="rbac-name">Storage Blob Data Reader</div>
+          <div class="rbac-scope">→ container pharmacy-records</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+<div class="full-divider"></div>
+
+<!-- STORAGE -->
+<section id="storage">
+  <div class="section-header">
+    <div>
+      <div class="section-num">06 / STORAGE</div>
+      <h2 class="section-title">Storage & Data</h2>
+    </div>
+    <p class="section-desc">1 StorageV2 account · 3 Blob containers · Blob + Table storage for hospital and patient metadata.</p>
+  </div>
+
+  <div class="storage-grid">
+
+    <div class="storage-card">
+      <div class="storage-header">
+        <span class="storage-icon">🗄️</span>
+        <div>
+          <div class="storage-title">hmsstoragecentral</div>
+          <div class="storage-subtitle">StorageV2 · LRS · TLS 1.2 · Hot Tier</div>
+        </div>
+      </div>
+      <div class="container-row">
+        <span class="container-icon">📁</span>
+        <div class="container-name">cardiology-records</div>
+        <div class="container-for">→ vm-cardiology</div>
+      </div>
+      <div class="container-row">
+        <span class="container-icon">📁</span>
+        <div class="container-name">icu-records</div>
+        <div class="container-for">→ vm-icu</div>
+      </div>
+      <div class="container-row">
+        <span class="container-icon">📁</span>
+        <div class="container-name">pharmacy-records</div>
+        <div class="container-for">→ vm-pharmacy</div>
+      </div>
+      <div class="spec-list">
+        <span class="spec-item">LRS Redundancy</span>
+        <span class="spec-item">HTTPS Only</span>
+        <span class="spec-item">TLS 1.2</span>
+        <span class="spec-item">RBAC Access</span>
+        <span class="spec-item">Soft Delete: 7d</span>
+      </div>
+    </div>
+
+    <div class="storage-card">
+      <div class="storage-header">
+        <span class="storage-icon">🗃️</span>
+        <div>
+          <div class="storage-title">Blob & Table Storage</div>
+          <div class="storage-subtitle">Hospital & Patient Metadata Management</div>
+        </div>
+      </div>
+      <div class="blob-types">
+        <div class="blob-type">
+          <div class="blob-type-name">🫙 Blob Storage</div>
+          <div class="blob-type-desc">Unstructured data: medical images, reports, ECGs, lab results, patient documents.</div>
+        </div>
+        <div class="blob-type">
+          <div class="blob-type-name">📊 Table Storage</div>
+          <div class="blob-type-desc">Structured NoSQL: HospitalMetadata, PatientMetadata, admission/discharge records.</div>
+        </div>
+      </div>
+      <div class="spec-list" style="margin-top:16px">
+        <span class="spec-item">HospitalMetadata table</span>
+        <span class="spec-item">PatientMetadata table</span>
+        <span class="spec-item">1 Storage Account</span>
+      </div>
+    </div>
+
+    <div class="storage-card wide">
+      <div class="storage-header">
+        <span class="storage-icon">🔐</span>
+        <div>
+          <div class="storage-title">Backup Vault — hms-backup-vault</div>
+          <div class="storage-subtitle">Recovery Services Vault · AzureIaasVM · Governance Policies</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:8px;">
+        <div style="text-align:center;padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:2px;">
+          <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent2);">Daily</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);">SCHEDULE</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:2px;">
+          <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent2);">30d</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);">RETENTION</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:2px;">
+          <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent2);">3</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);">VMs PROTECTED</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:var(--surface2);border:1px solid var(--border);border-radius:2px;">
+          <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--accent2);">18:00</div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);">UTC BACKUP TIME</div>
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <div class="timeline-steps">
+          <div class="timeline-step">
+            <div class="step-dot done"></div>
+            <div class="step-info">
+              <div class="step-name">Configure Backup — All 3 VMs</div>
+              <div class="step-detail">ConfigureBackup → Completed · hms-vm-backup-policy applied</div>
+            </div>
+          </div>
+          <div class="timeline-step">
+            <div class="step-dot done"></div>
+            <div class="step-info">
+              <div class="step-name">Take Snapshot</div>
+              <div class="step-detail">Instant Recovery Point created · 5-day expiry</div>
+            </div>
+          </div>
+          <div class="timeline-step">
+            <div class="step-dot done"></div>
+            <div class="step-info">
+              <div class="step-name">Transfer Data to Vault</div>
+              <div class="step-detail">iaasvmcontainerv2;rg-hms-centralindia → Vault transfer complete</div>
+            </div>
+          </div>
+          <div class="timeline-step">
+            <div class="step-dot done"></div>
+            <div class="step-info">
+              <div class="step-name">Validate Backup</div>
+              <div class="step-detail">Governance policy compliance check → Passed</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+<div class="full-divider"></div>
+
+<!-- LOAD BALANCER -->
+<section id="lb">
+  <div class="section-header">
+    <div>
+      <div class="section-num">07 / LOAD BALANCER</div>
+      <h2 class="section-title">Traffic Distribution</h2>
+    </div>
+    <p class="section-desc">Standard LB distributing hospital traffic across 3 department VMs with HTTP health probes.</p>
+  </div>
+
+  <div class="lb-visual">
+    <div class="lb-flow">
+      <div class="lb-box internet">
+        <span class="lb-box-icon">🌐</span>
+        <div class="lb-box-name">Internet</div>
+        <div class="lb-box-detail">Hospital Users</div>
+      </div>
+      <div class="lb-arrow">→</div>
+      <div class="lb-box balancer">
+        <span class="lb-box-icon">⚖️</span>
+        <div class="lb-box-name">hms-load-balancer</div>
+        <div class="lb-box-detail">Standard SKU · Round-robin<br/>Health: HTTP/:80/health</div>
+      </div>
+      <div class="lb-arrow">→</div>
+      <div class="lb-vms">
+        <div class="lb-box">
+          <span class="lb-box-icon">❤️</span>
+          <div class="lb-box-name">vm-cardiology</div>
+          <div class="lb-box-detail">10.0.1.4</div>
+        </div>
+        <div class="lb-box">
+          <span class="lb-box-icon">🫀</span>
+          <div class="lb-box-name">vm-icu</div>
+          <div class="lb-box-detail">10.0.2.4</div>
+        </div>
+        <div class="lb-box">
+          <span class="lb-box-icon">💊</span>
+          <div class="lb-box-name">vm-pharmacy</div>
+          <div class="lb-box-detail">10.0.3.4</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="full-divider"></div>
+
+<!-- SECURITY -->
+<section id="security">
+  <div class="section-header">
+    <div>
+      <div class="section-num">08 / SECURITY POSTURE</div>
+      <h2 class="section-title">Security Summary</h2>
+    </div>
+    <p class="section-desc">Hardened architecture with least-privilege access, network segmentation, and automated recovery.</p>
+  </div>
+
+  <div class="security-grid">
+    <div class="security-card">
+      <span class="security-icon">🔒</span>
+      <div class="security-title">Least-Privilege RBAC</div>
+      <div class="security-desc">Each department user is scoped to their own VM and storage container. No cross-department access. Admin roles separated from read/write roles.</div>
+    </div>
+    <div class="security-card">
+      <span class="security-icon">🧱</span>
+      <div class="security-title">NSG Micro-Segmentation</div>
+      <div class="security-desc">Cardiology ↔ ICU allowed. ICU ↔ Pharmacy allowed. Cardiology → Pharmacy blocked. Lateral movement from non-adjacent departments is architecturally denied.</div>
+    </div>
+    <div class="security-card">
+      <span class="security-icon">🏥</span>
+      <div class="security-title">Single VNet, Isolated Subnets</div>
+      <div class="security-desc">All departments share one VNet (10.0.0.0/18) but live in dedicated subnets with independent NSG enforcement — contained blast radius on breach.</div>
+    </div>
+    <div class="security-card">
+      <span class="security-icon">⚖️</span>
+      <div class="security-title">Load Balanced Availability</div>
+      <div class="security-desc">Standard SKU Load Balancer with HTTP health probes ensures traffic never routes to an unhealthy VM. Automatic failover within the backend pool.</div>
+    </div>
+    <div class="security-card">
+      <span class="security-icon">💾</span>
+      <div class="security-title">Governance Backup Policy</div>
+      <div class="security-desc">All 3 VMs protected under a single governance-mode backup policy. Daily snapshots, 30-day retention, instant restore capability for critical hospital data.</div>
+    </div>
+    <div class="security-card">
+      <span class="security-icon">🔐</span>
+      <div class="security-title">TLS 1.2 + LRS Storage</div>
+      <div class="security-desc">All storage enforces HTTPS-only with TLS 1.2. LRS redundancy ensures data durability within the Central India region with 99.9999999% availability.</div>
+    </div>
+  </div>
+</section>
+<div class="full-divider"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">+ HMS · Azure · Report</div>
+  <div class="footer-meta">
+    <span>Azure Hospital Management System</span> · Resource Group: <span>rg-hms-centralindia</span> · Region: <span>Central India</span><br/>
+    VNet: <span>10.0.0.0/18</span> · 3 Subnets · 3 VMs · 3 NSGs · 1 Backup Vault · 1 Storage Account · 1 Load Balancer<br/>
+    <span>20 Resources · All Systems Operational</span>
+  </div>
+</footer>
+
+<script>
+  // ─── COUNTER ANIMATION ───
+  function animateCounters() {
+    document.querySelectorAll('.animated-num').forEach(el => {
+      const target = parseInt(el.getAttribute('data-target'));
+      const duration = 1500;
+      const start = performance.now();
+      function step(now) {
+        const t = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(ease * target);
+        if (t < 1) requestAnimationFrame(step);
+        else el.textContent = target;
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  // ─── INTERSECTION OBSERVER for counters ───
+  const heroSection = document.querySelector('.hero');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { animateCounters(); observer.disconnect(); }});
+  }, { threshold: 0.3 });
+  observer.observe(heroSection);
+
+  // ─── PHASE TOGGLE ───
+  function togglePhase(el) {
+    el.classList.toggle('open');
+  }
+
+  // ─── NSG TAB SWITCH ───
+  function switchNSG(tab, panelId) {
+    document.querySelectorAll('.nsg-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nsg-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(panelId).classList.add('active');
+  }
+
+  // ─── SMOOTH ACTIVE NAV ───
+  const sections = document.querySelectorAll('section[id]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--accent)' : '';
+    });
+  });
+  <div style="margin-top:40px;text-align:center;">
+  <a href="YOUR_GOOGLE_DRIVE_LINK"
+     target="_blank"
+     style="
+      display:inline-block;
+      padding:16px 30px;
+      background:#00b4ff;
+      color:black;
+      font-size:18px;
+      font-weight:bold;
+      text-decoration:none;
+      border-radius:12px;
+      box-shadow:0 0 20px rgba(0,180,255,0.5);
+     ">
+     ▶ Watch Full Project Demonstration Video
+  </a>
+</div>
+</script>
+
+<!-- PROJECT DEMO VIDEO -->
+<div style="text-align:center; margin:60px 0;">
+  <a href="https://drive.google.com/file/d/1j2fj8GQYGrtupmKoTyi0czJGwWvTW-sH/view?usp=sharing"
+     target="_blank"
+     style="
+      display:inline-block;
+      padding:18px 36px;
+      background:linear-gradient(90deg,#00b4ff,#00ffc8);
+      color:#000;
+      font-size:20px;
+      font-weight:bold;
+      text-decoration:none;
+      border-radius:14px;
+      box-shadow:0 0 25px rgba(0,180,255,0.5);
+      font-family:'Syne',sans-serif;
+      transition:0.3s;
+     ">
+     ▶ Watch Full Project Demonstration Video
+  </a>
+</div>
+
+</body>
+</html>
